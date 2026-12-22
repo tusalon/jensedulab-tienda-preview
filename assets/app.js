@@ -6,13 +6,15 @@
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-  // Barra: se esconde al bajar y vuelve al subir
+  var standalone = window.navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+
+  // Barra: se esconde al bajar y vuelve al subir. En la app instalada se queda, con su «Regresar»
   var nav = document.getElementById('nav');
   var lastY = window.scrollY, ticking = false;
   function frame() {
     ticking = false;
     var y = window.scrollY;
-    if (reduce || y < 400 || nav.classList.contains('open')) {
+    if (reduce || standalone || y < 400 || nav.classList.contains('open')) {
       nav.classList.remove('hide'); lastY = y;
     } else if (Math.abs(y - lastY) > 8) {   // si el dedo frena, la barra se queda como está
       nav.classList.toggle('hide', y > lastY); lastY = y;
@@ -151,7 +153,6 @@
 
   // «Instalar app»: solo si el navegador lo permite; en iPhone, una nota de cómo hacerlo. Nunca salta solo.
   var installs = [].slice.call(document.querySelectorAll('[data-install]')), deferred = null;
-  var standalone = window.navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
   var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   var show2 = function (on) { installs.forEach(function (b) { b.hidden = !on; }); };
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; show2(true); });

@@ -12,6 +12,7 @@
   apply(saved() || (dark && dark.matches ? 'dark' : 'light'));
   // Mientras no haya elección guardada, sigue al sistema
   if (dark && dark.addEventListener) dark.addEventListener('change', function () { if (!saved()) apply(dark.matches ? 'dark' : 'light'); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) apply(saved() || (dark && dark.matches ? 'dark' : 'light')); });
   window.addEventListener('storage', function (e) { if (e.key === KEY) apply(saved() || (dark && dark.matches ? 'dark' : 'light')); });
   window.jensTema = function (t) { try { localStorage.setItem(KEY, t); } catch (e) { /* navegación privada */ } apply(t); };
 })();

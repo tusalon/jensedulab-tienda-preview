@@ -191,8 +191,13 @@
       })
       .catch(function (j) { b.disabled = false; lab.textContent = label; berr.textContent = errText(j); berr.hidden = false; berr.scrollIntoView({ block: 'nearest' }); });
   });
-  // Si la clienta vuelve atrás desde Stripe, el botón tiene que estar listo otra vez
-  window.addEventListener('pageshow', function (e) { if (e.persisted) window.location.reload(); });
+  // Si la clienta vuelve atrás desde Stripe, el botón tiene que estar listo otra vez; si no, basta con releer la bolsa
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted) return;
+    var b = $('button[type=submit]', form);
+    if (b.disabled) return window.location.reload();
+    bag = load(); render();
+  });
 
   // Pedido hecho: se vacía la bolsa una sola vez por pedido
   var done = $('[data-clear-bag]');

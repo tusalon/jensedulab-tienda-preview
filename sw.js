@@ -1,7 +1,7 @@
 // Trabajador de la app instalable. El HTML lleva un token de formulario que caduca a las 24 h: primero la red.
 // Nunca se guarda nada de /api/, /admin/ ni pedido.php. Las rutas salen de la carpeta donde está este archivo.
 'use strict';
-var PREFIX = 'jens-tienda-', VERSION = PREFIX + 'v1';
+var PREFIX = 'jens-tienda-', VERSION = PREFIX + 'v2';
 var CORE = VERSION + '-core', PAGES = VERSION + '-pages', FILES = VERSION + '-files';
 var ROOT = new URL(self.registration.scope);
 var OFFLINE = new URL('offline.html', ROOT).href;
