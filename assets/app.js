@@ -145,10 +145,23 @@
     label();
   }
 
-  // Cielo de «Cómo funciona»: las estrellas solo se mueven mientras se ve en pantalla
-  var sky = document.getElementById('como');
-  if (sky && !reduce && 'IntersectionObserver' in window) {
-    new IntersectionObserver(function (es) { sky.classList.toggle('live', es[0].isIntersecting); }).observe(sky);
+  // Perlas, cinta y producto estrella: solo se mueven mientras se ven en pantalla (ahorra batería)
+  if (!reduce && 'IntersectionObserver' in window) {
+    var seen = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('live', e.isIntersecting); }); });
+    document.querySelectorAll('.cosmos, .star').forEach(function (el) { seen.observe(el); });
+  }
+
+  // Producto estrella: pasa solo por sus colores
+  var cycle = document.querySelector('.stage.cycle');
+  if (cycle && !reduce) {
+    var shots = cycle.querySelectorAll('img'), pips = cycle.querySelectorAll('.turns i'), at = 0, star = cycle.closest('.star');
+    window.setInterval(function () {
+      var next = (at + 1) % shots.length;
+      if (document.hidden || !star.classList.contains('live') || (finePointer && star.matches(':hover')) || !shots[next].complete) return;
+      shots[at].classList.remove('on'); pips[at].classList.remove('on');
+      at = next;
+      shots[at].classList.add('on'); pips[at].classList.add('on');
+    }, 3200);
   }
 
   // «Instalar app»: solo si el navegador lo permite; en iPhone, una nota de cómo hacerlo. Nunca salta solo.

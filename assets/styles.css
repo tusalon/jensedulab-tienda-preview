@@ -66,7 +66,14 @@ section>.wrap>h2{margin-bottom:clamp(28px,4vw,48px)}
 
 /* ---------- Cielo ---------- */
 .cosmos{background:var(--cosmos);color:var(--on-cosmos);position:relative;isolation:isolate;overflow:hidden;box-shadow:inset 0 1px 0 var(--line-cosmos)}
-.cosmos::before{content:"";position:absolute;inset:-80px;z-index:-1;pointer-events:none;background:url("stars.svg") repeat;background-size:520px;opacity:.45}
+.cosmos::before,.cosmos::after{content:"";position:absolute;z-index:-1;pointer-events:none;background-repeat:repeat}
+.cosmos::before{inset:0 -520px -520px 0;background-image:url("stars.svg");background-size:520px;opacity:.34;animation:rise-far 70s linear infinite paused}
+.cosmos::after{inset:0 -20px -420px;background-image:url("pearls.svg");background-size:420px;animation:rise 22s linear infinite paused,sway 7s ease-in-out infinite alternate paused,glint 3.6s ease-in-out infinite alternate paused}
+.cosmos.live::before,.cosmos.live::after,.offline::before,.offline::after{animation-play-state:running}
+@keyframes rise-far{to{transform:translate3d(-520px,-520px,0)}}
+@keyframes rise{to{transform:translate3d(0,-420px,0)}}
+@keyframes sway{from{translate:-16px 0}to{translate:16px 0}}
+@keyframes glint{from{opacity:.65}to{opacity:1}}
 
 /* ---------- Botones ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 32px;border:0;border-radius:var(--r-pill);background:var(--cosmos-btn);color:var(--on-btn);font-weight:600;font-size:16px;line-height:1.2;text-decoration:none;text-align:center;
@@ -169,6 +176,30 @@ html.menu-open{overflow:hidden}
   .hero .btn{width:100%}
 }
 
+/* Las fotos del producto estrella pasan de un color a otro y respiran */
+.stage.cycle img{position:absolute;inset:0;opacity:0;transition:opacity .9s ease,transform .9s var(--ease)}
+.stage.cycle img.on{opacity:1}
+.star .stage img{animation:breathe 9s ease-in-out infinite alternate paused}
+.star.live .stage img{animation-play-state:running}
+@keyframes breathe{to{scale:1.06}}
+.turns{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;gap:8px}
+.turns i{width:7px;height:7px;border-radius:50%;background:#111113;opacity:.22;transition:opacity .3s,transform .3s var(--ease)}
+.turns i.on{opacity:.85;transform:scale(1.3)}
+/* Un destello cruza el botón de la portada */
+.hero .btn{position:relative;overflow:hidden}
+.hero .btn::after{content:"";position:absolute;top:0;bottom:0;left:0;width:34%;background:linear-gradient(90deg,transparent,rgba(160,163,175,.5),transparent);transform:translateX(-130%) skewX(-20deg);animation:shine 5.5s var(--ease) 1.6s infinite}
+@keyframes shine{0%{transform:translateX(-130%) skewX(-20deg)}26%,100%{transform:translateX(420%) skewX(-20deg)}}
+
+/* ---------- Cinta de categorías, con una perla entre cada una ---------- */
+.cinta{margin-top:clamp(36px,5vw,72px);padding-block:20px;white-space:nowrap}
+.cinta-in{display:flex;width:max-content;animation:run 80s linear infinite paused}
+.cinta.live .cinta-in{animation-play-state:running}
+@media(hover:hover) and (pointer:fine){.cinta:hover .cinta-in{animation-play-state:paused}}
+.cinta-g{display:flex;align-items:center}
+.cinta-g span{font-family:var(--display);font-size:clamp(28px,3vw,40px);line-height:1.1;padding-inline:26px}
+.cinta-g i{flex:none;width:5px;height:5px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff 0,#d9dae0 40%,#6c6e76 100%);box-shadow:0 0 7px 1px rgba(220,222,232,.28)}
+@keyframes run{to{transform:translateX(-50%)}}
+
 /* ---------- Catálogo ---------- */
 .filters{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:clamp(24px,3vw,36px)}
 .filters a{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border-radius:var(--r-pill);border:1px solid var(--line);text-decoration:none;font-size:15px;font-weight:500;white-space:nowrap}
@@ -180,6 +211,7 @@ html.menu-open{overflow:hidden}
 @media(min-width:760px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:48px 28px}}
 @media(min-width:1080px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .card{display:flex;flex-direction:column;min-width:0}
+.card:nth-child(4n+2){transition-delay:.08s}.card:nth-child(4n+3){transition-delay:.16s}.card:nth-child(4n){transition-delay:.24s}
 .card h3{font-size:16px;font-weight:600;line-height:1.3;margin:12px 2px 2px}
 .card h3 a{text-decoration:none}
 .card .price{margin:0 2px 12px;font-weight:500}
@@ -194,13 +226,13 @@ html.menu-open{overflow:hidden}
 /* ---------- Cómo funciona ---------- */
 .how h2{color:#fff}
 .how .wrap{position:relative}
-.steps li{display:grid;grid-template-columns:clamp(60px,13vw,180px) minmax(0,1fr);column-gap:14px;border-top:1px solid var(--line-cosmos);padding-block:28px 32px;align-items:start}
-.steps span{grid-row:1/3;font-family:var(--display);font-size:clamp(76px,10vw,136px);line-height:.82;padding-top:4px;color:#c6c8ce}
+.steps li{display:grid;grid-template-columns:clamp(60px,13vw,180px) minmax(0,1fr);column-gap:14px;position:relative;padding-block:28px 32px;align-items:start}
+.steps li::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,#e6e8f0,var(--line-cosmos) 45%);transform-origin:left;transition:transform 1.2s var(--ease) .15s}
+html.js .steps li:not(.on)::before{transform:scaleX(0)}
+.steps span{grid-row:1/3;font-family:var(--display);font-size:clamp(76px,10vw,136px);line-height:.82;padding-top:4px;color:transparent;background:linear-gradient(170deg,#fff 12%,#c6c8ce 48%,#73757d 100%);-webkit-background-clip:text;background-clip:text}
 .steps h3{font-family:var(--display);font-size:clamp(30px,3vw,42px);line-height:1.1}
 .steps p{color:var(--mute-cosmos);max-width:44ch;margin-top:8px}
 @media(min-width:900px){.steps li{grid-template-columns:180px minmax(0,4fr) minmax(0,5fr)}.steps span{grid-row:1}.steps p{font-size:18px}}
-.how.live::before{animation:drift 90s linear infinite alternate}
-@keyframes drift{to{transform:translate(64px,-48px)}}
 
 /* ---------- Sobre mí, preguntas, contacto ---------- */
 .about{display:grid;gap:36px}

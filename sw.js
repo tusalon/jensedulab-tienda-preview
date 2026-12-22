@@ -1,7 +1,7 @@
 // Trabajador de la app instalable. El HTML lleva un token de formulario que caduca a las 24 h: primero la red.
 // Nunca se guarda nada de /api/, /admin/ ni pedido.php. Las rutas salen de la carpeta donde está este archivo.
 'use strict';
-var PREFIX = 'jens-tienda-', VERSION = PREFIX + 'v2';
+var PREFIX = 'jens-tienda-', VERSION = PREFIX + 'v3';
 var CORE = VERSION + '-core', PAGES = VERSION + '-pages', FILES = VERSION + '-files';
 var ROOT = new URL(self.registration.scope);
 var OFFLINE = new URL('offline.html', ROOT).href;
@@ -41,7 +41,7 @@ self.addEventListener('install', function (e) {
     return fetch(OFFLINE, { cache: 'reload' }).then(function (res) {
       if (!res.ok) throw new Error('sin página de sin conexión');
       return res.clone().text().then(function (html) {
-        return c.put(OFFLINE, res).then(function () { return c.addAll(assetsOf(html, OFFLINE).concat(new URL('assets/stars.svg', ROOT).href)); });
+        return c.put(OFFLINE, res).then(function () { return c.addAll(assetsOf(html, OFFLINE).concat(['assets/stars.svg', 'assets/pearls.svg'].map(function (f) { return new URL(f, ROOT).href; }))); });
       });
     });
   }).then(function () { return self.skipWaiting(); }));
