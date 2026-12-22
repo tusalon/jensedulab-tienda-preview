@@ -33,10 +33,24 @@
     if (!url) return go();
     var pre = new Image(); pre.onload = pre.onerror = go; pre.src = url;
   }
-  // Número que rueda: entra desde abajo si sube y desde arriba si baja
-  function roll(node, txt, dir) {
-    node.textContent = '';
-    node.appendChild(el('span', dir > 0 ? 'up' : dir < 0 ? 'down' : '', txt));
+  // Contador: rueda solo las cifras que cambian, desde abajo si sube y desde arriba si baja. El texto sigue siendo el número tal cual
+  function roll(node, txt, dir, prev) {
+    txt = String(txt);
+    var odo = el('span', 'odo'), turn = 0;
+    node.textContent = ''; node.appendChild(odo);
+    txt.split('').forEach(function (ch, k) {
+      var cell = el('span', '', ch);
+      odo.appendChild(cell);
+      var same = prev !== undefined && prev.charAt(prev.length - txt.length + k) === ch;   // se comparan desde la derecha
+      if (!dir || same || reduce || !cell.animate || !/\d/.test(ch)) return;
+      cell.animate([{ transform: 'translateY(' + (dir > 0 ? 100 : -100) + '%)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+        { duration: 420, delay: turn++ * 45, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'backwards' });
+    });
+  }
+  // Cambia un importe que ya está en la página
+  function recount(node, txt) {
+    var prev = node.textContent, num = function (s) { return parseFloat(s.replace(/[^0-9.]/g, '')) || 0; };
+    if (prev !== txt) roll(node, txt, num(txt) - num(prev), prev);
   }
 
   /* ---------- Bolsa ---------- */
@@ -114,7 +128,7 @@
     var pick = delivery() === 'recogida', ship = pick ? 0 : data.ship, total = sub + (ship || 0);
     $('[data-sub]', form).textContent = money(sub);
     $('[data-ship]', form).textContent = ship === null ? T.to_confirm : ship ? money(ship) : T.free;
-    roll($('[data-total]', form), money(total) + ' USD', seenTotal === null ? 0 : total - seenTotal);
+    roll($('[data-total]', form), money(total) + ' USD', seenTotal === null ? 0 : total - seenTotal, seenTotal === null ? undefined : money(seenTotal) + ' USD');
     seenTotal = total;
     var pn = $('#pickup-note'); if (pn) pn.hidden = !pick;
   }
@@ -177,6 +191,53 @@
     h.addEventListener('pointercancel', end);
   });
 
+  /* Al añadir: el botón confirma con ✓, saltan unas perlas, la foto vuela a la bolsa y después se abre */
+  var EASE = 'cubic-bezier(.23,1,.32,1)', bagBtn = $('[data-bag-open]'), bar = $('#nav');
+  function middle(r) { return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+  function inView(n) { var r = n.getBoundingClientRect(); return r.width && r.bottom > 120 && r.top < window.innerHeight - 120; }
+  function tick(btn) {
+    var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), path = document.createElementNS(ns, 'path'), label = btn.textContent;
+    svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('class', 'tick'); svg.setAttribute('aria-hidden', 'true');
+    path.setAttribute('d', 'M5 12.500l4.500 4.500L19 7.500'); path.setAttribute('pathLength', '1'); svg.appendChild(path);
+    btn.textContent = ''; btn.appendChild(svg); btn.appendChild(document.createTextNode(T.added_short)); btn.classList.add('done');
+    setTimeout(function () { btn.textContent = label; btn.classList.remove('done'); }, 1700);
+  }
+  function burst(from) {
+    for (var k = 0; k < 14; k++) {
+      var dot = el('i', 'perla'), a = Math.PI * 2 * k / 14 + Math.random() * .4, far = 46 + Math.random() * 46, size = 7 + Math.random() * 6;
+      dot.style.left = (from.x - size / 2) + 'px'; dot.style.top = (from.y - size / 2) + 'px'; dot.style.width = dot.style.height = size + 'px';
+      document.body.appendChild(dot);
+      dot.animate([{ transform: 'none', opacity: 1, easing: EASE }, { opacity: 1, offset: .55 },
+        { transform: 'translate(' + Math.cos(a) * far + 'px,' + (Math.sin(a) * far * .7 - 18) + 'px) scale(.35)', opacity: 0 }], { duration: 850 }).onfinish = dot.remove.bind(dot);
+    }
+  }
+  function fly(url, from) {
+    if (!url || !bagBtn) return;
+    // Si la barra estaba escondida, vuelve: la foto tiene que llegar a algún sitio visible
+    var hidden = bar.classList.contains('hide'), b = bagBtn.getBoundingClientRect(), n = bar.getBoundingClientRect();
+    bar.classList.remove('hide');
+    var to = { x: b.left + b.width / 2, y: (hidden ? 0 : n.top) + (b.top - n.top) + b.height / 2 };
+    var img = pict(url); img.className = 'fly';
+    img.style.left = (from.x - 44) + 'px'; img.style.top = (from.y - 44) + 'px';
+    document.body.appendChild(img);
+    var dx = to.x - from.x, dy = to.y - from.y;
+    img.animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'translate(0,-14px) scale(1.1)', opacity: 1, offset: .18 },
+      { transform: 'translate(' + dx * .45 + 'px,' + (dy * .55 - 60) + 'px) scale(.85)', opacity: 1, offset: .55 },
+      { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.2)', opacity: .5 }], { duration: 760, easing: 'cubic-bezier(.45,0,.35,1)' })
+      .onfinish = function () {
+        img.remove();
+        $$('[data-bag-n]').forEach(function (x) { x.classList.remove('pop'); void x.offsetWidth; x.classList.add('pop'); });
+      };
+  }
+  function celebrate(btn, photo) {
+    if (reduce || !document.body.animate) return openBag();
+    var at = middle(btn.getBoundingClientRect());
+    var img = photo && inView(photo) ? photo : null;
+    fly(photo && photo.getAttribute('src'), img ? middle(img.getBoundingClientRect()) : at);
+    tick(btn); burst(at);
+    setTimeout(openBag, 900);
+  }
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var b = $('button[type=submit]', form); if (!b || b.disabled) return;
@@ -210,8 +271,9 @@
   function say(txt) { toast.textContent = txt; toast.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { toast.classList.remove('on'); }, 2600); }
   $$('[data-add]').forEach(function (b) {
     b.addEventListener('click', function () {
+      if (b.classList.contains('done')) return;
       var id = +b.getAttribute('data-add'), er = add({ p: id, c: 0, s: 0, q: P[id].min, logo: '', text: '' });
-      if (er) say(er); else { say(T.added); openBag(); }
+      if (er) say(er); else { toast.textContent = T.added; celebrate(b, $('.stage img', b.closest('.card'))); }
     });
   });
 
@@ -231,8 +293,21 @@
     });
   });
 
-  /* ---------- Filtros ---------- */
+  /* ---------- Filtros: una pastilla de plata se desliza hasta la categoría elegida ---------- */
   var filters = $('#filters');
+  if (filters) {
+    var pill = el('span', 'pill'); pill.setAttribute('aria-hidden', 'true');
+    filters.insertBefore(pill, filters.firstChild); filters.classList.add('has-pill');
+    var place = function (slide) {
+      var a = $('[aria-current]', filters); if (!a) return;
+      pill.classList.toggle('slide', !!slide && !reduce);
+      pill.style.width = a.offsetWidth + 'px'; pill.style.height = a.offsetHeight + 'px';
+      pill.style.transform = 'translate(' + a.offsetLeft + 'px,' + a.offsetTop + 'px)';
+    };
+    place();
+    window.addEventListener('resize', function () { place(); });
+    if (document.fonts) document.fonts.ready.then(function () { place(); });
+  }
   if (filters) filters.addEventListener('click', function (e) {
     var a = e.target.closest('a'); if (!a) return;
     e.preventDefault();
@@ -240,6 +315,7 @@
     $$('a', filters).forEach(function (x) { if (x === a) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current'); });
     $$('#grid .card').forEach(function (k) { k.hidden = c !== '' && k.getAttribute('data-cat') !== c; k.classList.add('on'); });
     history.replaceState(null, '', location.pathname + (c ? '?cat=' + c : '') + '#productos');
+    place(true);
   });
 
   /* ---------- Ficha ---------- */
@@ -311,9 +387,9 @@
     };
     var sync = function () {
       var it = item(), one = unit({ p: id, c: it.c, s: it.s }), old = $('[data-old]');
-      $('[data-price]').textContent = money(one);
+      recount($('[data-price]'), money(one));
       old.hidden = !(+old.getAttribute('data-old') > one);
-      $('[data-tot]', buy).textContent = money(unit(it) * it.q);
+      recount($('[data-tot]', buy), money(unit(it) * it.q));
     };
     var address = function () {
       var u = new URLSearchParams(location.search), it = item();
@@ -361,7 +437,8 @@
     }
     buy.addEventListener('submit', function (e) {
       e.preventDefault();
-      if (busy) return;
+      var go = $('button[type=submit]', buy);
+      if (busy || go.classList.contains('done')) return;
       var it = item();
       if (Object.keys(p.c).length && !it.c) return fail(fill(T.e_opcion, { name: T.color }), $('input[name=c]', buy));
       if (Object.keys(p.s).length && !it.s) return fail(fill(T.e_opcion, { name: T.size }), $('input[name=s]', buy));
@@ -369,7 +446,7 @@
       if (it.q < p.min) return fail(fill(T.min_qty, { n: p.min }), qin);
       var er = add(it);
       if (er) return fail(er, qin);
-      fail(''); say(T.added); openBag();
+      fail(''); toast.textContent = T.added; celebrate(go, $$('img', gal)[Math.round(gal.scrollLeft / (gal.clientWidth || 1))]);
     });
     pickVariant();
     if (qs.get('c') || qs.get('s')) address();   // que el enlace al otro idioma lleve la misma elección

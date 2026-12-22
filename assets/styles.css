@@ -368,10 +368,8 @@ html:not(.js) .cform{display:none}
 .mid small{display:block;font-size:14px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}
 .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:10px;margin-right:-48px}   /* usa también el hueco bajo el importe */
 .amt{font-variant-numeric:tabular-nums;overflow:hidden;height:26px}
-.up{display:inline-block;animation:from-below .3s var(--ease)}
-.down{display:inline-block;animation:from-above .3s var(--ease)}
-@keyframes from-below{from{transform:translateY(100%);opacity:0}}
-@keyframes from-above{from{transform:translateY(-100%);opacity:0}}
+.odo{display:inline-flex;overflow:clip;white-space:pre;vertical-align:bottom}
+.odo span{display:inline-block}
 .undo{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 18px 12px;padding:4px 6px 4px 18px;border-radius:var(--r-pill);background:var(--ink);color:var(--bg);font-size:15px}
 .undo button{min-height:44px;padding:0 14px;border-radius:var(--r-pill);font-weight:600;text-decoration:underline;text-underline-offset:4px}
 .bag-foot{padding:14px 22px max(16px,env(safe-area-inset-bottom));display:grid;gap:10px;box-shadow:0 -1px 0 var(--line)}
@@ -476,6 +474,20 @@ section h2:not(.vh)::after{content:"";display:block;width:64px;height:3px;margin
 
 /* Color elegido: aro de plata */
 .dots [aria-pressed="true"]::before,.colors :checked~.chip{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--silver-edge),0 0 10px 3px rgba(190,194,208,.75)}
+
+/* Pastilla de los filtros */
+.filters.has-pill{position:relative}
+.filters.has-pill a{position:relative;z-index:1;transition:color .25s .08s,border-color .25s}
+.filters.has-pill [aria-current]{background:transparent;box-shadow:none;border-color:transparent}
+.pill{position:absolute;left:0;top:0;border-radius:var(--r-pill);pointer-events:none;background:var(--silver);box-shadow:inset 0 0 0 1px var(--silver-edge),inset 0 2px 0 rgba(255,255,255,.75),0 10px 20px -12px rgba(40,42,52,.55)}
+.pill.slide{transition:transform .42s var(--ease),width .42s var(--ease)}
+/* Al añadir a la bolsa */
+.tick{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.tick path{stroke-dasharray:1;animation:draw .45s var(--ease) both}
+@keyframes draw{from{stroke-dashoffset:1}}
+.perla,.fly{position:fixed;z-index:90;pointer-events:none}
+.perla{border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff 0,#d3d5dd 45%,#7d808b 100%);box-shadow:0 0 6px rgba(150,154,168,.6)}
+.fly{width:88px;height:88px;object-fit:cover;border-radius:22px;border:2px solid #d5d8e0;box-shadow:0 16px 30px -12px rgba(10,10,14,.55)}
 
 html.js .rv{opacity:0;transform:translateY(20px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
 html.js .rv.on{opacity:1;transform:none}
