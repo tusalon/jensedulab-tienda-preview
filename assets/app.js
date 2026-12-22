@@ -1,6 +1,7 @@
 // JENS EDU LAB · comportamiento de la web pública (sin dependencias)
 (function () {
   'use strict';
+  var me = document.currentScript;
 
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -127,6 +128,53 @@
         })
         .catch(function () { show(fmsg.getAttribute('data-err'), false); })
         .then(function () { btn.disabled = false; btn.innerHTML = label; });
+    });
+  }
+
+  // Modo claro u oscuro
+  var theme = document.getElementById('theme');
+  if (theme && window.jensTema) {
+    var label = function () { theme.setAttribute('aria-label', theme.getAttribute(document.documentElement.getAttribute('data-theme') === 'dark' ? 'data-light' : 'data-dark')); };
+    theme.addEventListener('click', function () {
+      window.jensTema(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+      label();
+    });
+    new MutationObserver(label).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    label();
+  }
+
+  // Cielo de «Cómo funciona»: las estrellas solo se mueven mientras se ve en pantalla
+  var sky = document.getElementById('como');
+  if (sky && !reduce && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) { sky.classList.toggle('live', es[0].isIntersecting); }).observe(sky);
+  }
+
+  // «Instalar app»: solo si el navegador lo permite; en iPhone, una nota de cómo hacerlo. Nunca salta solo.
+  var installs = [].slice.call(document.querySelectorAll('[data-install]')), deferred = null;
+  var standalone = window.navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  var show2 = function (on) { installs.forEach(function (b) { b.hidden = !on; }); };
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; show2(true); });
+  window.addEventListener('appinstalled', function () { deferred = null; show2(false); });
+  if (ios && !standalone) show2(true);
+  installs.forEach(function (b) {
+    b.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (deferred) { deferred.prompt(); deferred = null; show2(false); return; }
+      var note = b.parentNode.querySelector('[data-ios-note]');
+      if (note) note.hidden = !note.hidden;
+    });
+  });
+
+  // Service worker: su dirección sale de la de este archivo, así funciona también dentro de una carpeta
+  if ('serviceWorker' in navigator && me) {
+    var first = !navigator.serviceWorker.controller;
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register(new URL('../sw.js', me.src).href).then(function () {
+        if (!first) return;
+        // En la primera visita el trabajador aún no vigilaba: se le pide que guarde esta misma página
+        navigator.serviceWorker.ready.then(function (reg) { if (reg.active) reg.active.postMessage({ save: location.href }); });
+      }).catch(function () { /* sin service worker la tienda funciona igual */ });
     });
   }
 })();
