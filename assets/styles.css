@@ -440,6 +440,43 @@ html:not(.js) .cform{display:none}
 .offline .btn{margin-top:12px;background:#fff;color:#111113}
 
 /* ---------- Movimiento: titulares por palabras y aparición al bajar. Solo si hay JS ---------- */
+/* ---------- Plata: el color estrella. Metálico, con sus reflejos ---------- */
+:root{
+  --silver:linear-gradient(135deg,#fbfcfd 0%,#cdd0d9 20%,#9da1ad 40%,#f1f2f6 56%,#aeb2be 76%,#e4e6ec 100%);
+  --silver-ink:linear-gradient(100deg,#5d606a 0%,#898d99 22%,#464851 40%,#8e929e 56%,#4f525b 74%,#8a8e9a 100%);
+  --silver-edge:#8f93a0;
+}
+:root[data-theme="dark"]{--silver-ink:linear-gradient(100deg,#c9ccd5 0%,#fff 22%,#a2a6b3 40%,#f4f5f8 56%,#b4b8c4 74%,#eef0f4 100%)}
+
+/* «brillar»: letras de plata con un reflejo que pasa */
+.hero h1 em .w>span,.hero h1 em:not(:has(.w)){background:var(--silver-ink);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;padding-inline:.09em;margin-inline:-.09em;animation:gleam 6s ease-in-out infinite alternate}
+@keyframes gleam{from{background-position:0 0}to{background-position:100% 0}}
+
+/* Botón principal, filtro elegido y contador de la bolsa: plata */
+.btn:not(.outline):not([disabled]),.filters [aria-current],.bagbtn b{background:var(--silver);color:#111113;box-shadow:inset 0 0 0 1px var(--silver-edge),inset 0 2px 0 rgba(255,255,255,.75),0 10px 20px -12px rgba(40,42,52,.55)}
+.filters [aria-current]{border-color:transparent}
+.btn:not(.outline):not([disabled]):active{box-shadow:inset 0 0 0 1px var(--silver-edge),inset 0 3px 8px rgba(30,32,42,.35)}
+.hero .btn::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent)}
+.btn.outline:not([disabled]){box-shadow:inset 0 0 0 1.5px var(--silver-edge),var(--up-s)}
+.btn.outline:not([disabled]):active{box-shadow:inset 0 0 0 1.5px var(--silver-edge),var(--in)}
+
+/* Franja de aviso y cinta: bandas de plata */
+.announce{background:var(--silver);color:#111113;font-weight:500}
+.announce :focus-visible{outline-color:#111113}
+.cinta{background:var(--silver);color:#111113;overflow:hidden;box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 var(--silver-edge)}
+.cinta-g i{background:radial-gradient(circle at 34% 30%,#fff 0,#6c6f7a 45%,#1d1e23 100%);box-shadow:0 0 0 1px rgba(255,255,255,.65)}
+
+/* Marco de plata en el producto estrella */
+.star .stage::after,.pdp .stage::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;background:var(--silver);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+
+/* Línea de plata bajo cada título y sobre las zonas negras */
+section h2:not(.vh)::after{content:"";display:block;width:64px;height:3px;margin-top:16px;border-radius:2px;background:var(--silver);box-shadow:0 0 0 .5px var(--silver-edge)}
+.how,.foot{border-top:3px solid;border-image:var(--silver) 1}
+.steps span{background:var(--silver);-webkit-background-clip:text;background-clip:text}
+
+/* Color elegido: aro de plata */
+.dots [aria-pressed="true"]::before,.colors :checked~.chip{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--silver-edge),0 0 10px 3px rgba(190,194,208,.75)}
+
 html.js .rv{opacity:0;transform:translateY(20px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
 html.js .rv.on{opacity:1;transform:none}
 .d1{transition-delay:.08s!important}.d2{transition-delay:.16s!important}

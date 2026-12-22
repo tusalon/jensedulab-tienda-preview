@@ -148,7 +148,7 @@
   // Perlas, cinta y producto estrella: solo se mueven mientras se ven en pantalla (ahorra batería)
   if (!reduce && 'IntersectionObserver' in window) {
     var seen = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('live', e.isIntersecting); }); });
-    document.querySelectorAll('.cosmos, .star').forEach(function (el) { seen.observe(el); });
+    document.querySelectorAll('.cosmos, .cinta, .star').forEach(function (el) { seen.observe(el); });
   }
 
   // Producto estrella: pasa solo por sus colores
