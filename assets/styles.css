@@ -309,6 +309,12 @@ html:not(.js) .cform{display:none}
 .sizes b{font-weight:500}
 .sizes small{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
 .sizes :checked+span{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.picks{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.picks span{min-height:52px;padding:8px 14px;text-align:center}
+#buy .opt+.small{margin-top:28px}
+.picks :disabled+span{opacity:.45;cursor:default}
+.opt legend small{font-weight:400;color:var(--muted);font-size:15px;margin-left:6px;font-variant-numeric:tabular-nums}
+.opt legend .cnt:not(:empty)::before{content:'· '}
 .colors :focus-visible~.chip,.sizes :focus-visible+span,.ways :focus-visible+span{outline:2px solid var(--accent);outline-offset:6px}
 .drop>label{display:flex;align-items:center;justify-content:center;gap:12px;min-height:80px;border:1.5px dashed var(--field);border-radius:var(--r-field);background:var(--surf);box-shadow:var(--in);cursor:pointer;font-weight:500;position:relative}
 .drop input{position:absolute;opacity:0;width:1px;height:1px}
