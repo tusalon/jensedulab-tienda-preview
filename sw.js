@@ -1,7 +1,7 @@
 // Trabajador de la app instalable. El HTML lleva un token de formulario que caduca a las 24 h: primero la red.
 // Nunca se guarda nada de /api/, /admin/ ni pedido.php. Las rutas salen de la carpeta donde está este archivo.
 'use strict';
-var PREFIX = 'jens-tienda-', VERSION = PREFIX + 'v3';
+var PREFIX = 'jens-tienda-', VERSION = PREFIX + 'v4';
 var CORE = VERSION + '-core', PAGES = VERSION + '-pages', FILES = VERSION + '-files';
 var ROOT = new URL(self.registration.scope);
 var OFFLINE = new URL('offline.html', ROOT).href;
@@ -56,6 +56,7 @@ self.addEventListener('activate', function (e) {
 self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET' || rel(req.url) === null) return;
+  if (req.headers.has('range') || /\.mp4(\?|$)/.test(req.url)) return;   // los videos se piden por trozos: van directos a la red
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).then(function (res) {
       if (good(res)) e.waitUntil(put(PAGES, req.url, res.clone(), 30));

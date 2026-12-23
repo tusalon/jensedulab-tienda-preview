@@ -151,6 +151,25 @@
     document.querySelectorAll('.cosmos, .cinta, .star').forEach(function (el) { seen.observe(el); });
   }
 
+  // Video de portada: se mueve solo mientras se ve; con «reducir movimiento» espera a que lo toquen
+  var reel = document.querySelector('.reel video');
+  if (reel) {
+    var reelBtn = reel.closest('.reel').querySelector('.reel-btn'), wanted = !reduce, inView = false;
+    var paint = function () { reelBtn.classList.toggle('playing', !reel.paused); reelBtn.setAttribute('aria-label', reelBtn.getAttribute(reel.paused ? 'data-play' : 'data-pause')); };
+    var sync = function () {
+      if (!wanted || !inView) { reel.pause(); return; }
+      var started = reel.play();
+      if (started) started.catch(function () {});   // ahorro de batería del teléfono: queda la imagen fija
+    };
+    reel.addEventListener('play', paint);
+    reel.addEventListener('pause', paint);
+    reelBtn.addEventListener('click', function () { wanted = reel.paused; inView = true; sync(); });
+    reelBtn.hidden = false;
+    paint();
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { inView = es[es.length - 1].isIntersecting; sync(); }).observe(reel);
+    else { inView = true; sync(); }
+  }
+
   // Producto estrella: pasa solo por sus colores
   var cycle = document.querySelector('.stage.cycle');
   if (cycle && !reduce) {
