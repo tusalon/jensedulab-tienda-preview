@@ -258,9 +258,9 @@ html.js .steps li:not(.on)::before{transform:scaleX(0)}
 .cform{display:grid;gap:18px;background:var(--surf);border-radius:var(--r-card);border:1px solid var(--line);padding:clamp(20px,3vw,36px)}
 @media(max-width:859px){.cform{margin-top:36px}}
 .cform label{display:grid;gap:8px;font-size:15px;font-weight:500}
-.cform input,.cform select,.cform textarea,.opt input#txt,.note textarea{width:100%;min-width:0;min-height:52px;padding:13px 16px;border:1px solid var(--field);border-radius:var(--r-field);background:var(--surf);box-shadow:var(--in);font-weight:400;font-size:16px}
+.cform input,.cform select,.cform textarea,.opt #txt,.note textarea{width:100%;min-width:0;min-height:52px;padding:13px 16px;border:1px solid var(--field);border-radius:var(--r-field);background:var(--surf);box-shadow:var(--in);font-weight:400;font-size:16px}
 .cform textarea,.note textarea{resize:vertical}
-.cform :is(input,select,textarea):focus,.opt input#txt:focus,.note textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.cform :is(input,select,textarea):focus,.opt #txt:focus,.note textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
 .cform .btn{justify-self:start}
 @media(max-width:600px){.cform .btn{justify-self:stretch}}
 .hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
@@ -511,9 +511,12 @@ html.js .reveal-img.on{clip-path:inset(0)}
 
 /* Video de portada */
 .star.reel .stage{aspect-ratio:12/11}
-.reel{position:relative}
+.reel-v{position:relative;display:block}
+.reel a.cap{color:inherit;text-decoration:none}
 .reel video{display:block;width:100%;height:100%;object-fit:cover}
 .reel-btn{position:absolute;right:12px;bottom:12px;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(17,17,19,.55);color:#fff;cursor:pointer}
 .reel-btn[hidden]{display:none}
 .reel-btn::before{content:"";width:0;height:0;margin-left:3px;border-style:solid;border-width:7px 0 7px 11px;border-color:transparent transparent transparent currentColor}
 .reel-btn.playing::before{width:4px;height:14px;margin:0;border-width:0 4px;border-color:currentColor}
+.opt textarea#txt{resize:vertical}
+.bulk a{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}

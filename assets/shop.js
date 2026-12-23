@@ -127,7 +127,7 @@
     form.hidden = !n; $('#bag-empty').hidden = !!n; berr.hidden = true;
     var pick = delivery() === 'recogida', ship = pick ? 0 : data.ship, total = sub + (ship || 0);
     $('[data-sub]', form).textContent = money(sub);
-    $('[data-ship]', form).textContent = ship === null ? T.to_confirm : ship ? money(ship) : T.free;
+    $('[data-ship]', form).textContent = ship === null ? T.to_confirm : ship ? money(ship) : pick ? T.free : T.ship_incl;
     roll($('[data-total]', form), money(total) + ' USD', seenTotal === null ? 0 : total - seenTotal, seenTotal === null ? undefined : money(seenTotal) + ' USD');
     seenTotal = total;
     var pn = $('#pickup-note'); if (pn) pn.hidden = !pick;
