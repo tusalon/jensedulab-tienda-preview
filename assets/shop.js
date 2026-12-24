@@ -246,7 +246,7 @@
     var lab = $('span', b), label = lab.textContent; b.disabled = true; lab.textContent = T.working; berr.hidden = true;
     fetch('/api/pedido.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
       t: T.tok, delivery: delivery(), note: form.elements.note.value,
-      items: bag.map(function (i) { return { p: i.p, c: i.c, s: i.s, q: i.q, logo: i.logo, text: i.text }; }) }) })
+      items: bag.map(function (i) { return { p: i.p, c: i.c, s: i.s, q: i.q, g: i.g, logo: i.logo, text: i.text }; }) }) })
       .then(function (r) { return r.json(); })
       .then(function (j) {
         if (j && j.url && /^https:\/\/checkout\.stripe\.com\//.test(j.url)) { window.location.href = j.url; return; }
@@ -320,6 +320,40 @@
     place(true);
   });
 
+  /* ---------- Subir un archivo (logo o foto de referencia) ---------- */
+  // say(texto) enseña el error, '' lo quita; changed({ key, name }) avisa de lo elegido
+  function uploader(drop, say, changed) {
+    var file = $('input[type=file]', drop), pick = $('label', drop), ok = $('.drop-ok', drop), img = $('.prev img', drop), lab = $('span', pick), base = lab.textContent, me = { busy: false };
+    me.reset = function () { file.value = ''; ok.hidden = true; pick.hidden = false; lab.textContent = base; img.hidden = true; changed({ key: '', name: '' }); };
+    $('.lnk', drop).addEventListener('click', function () { me.reset(); file.focus(); });
+    file.addEventListener('change', function () {
+      var f = file.files[0]; if (!f || me.busy) return;
+      if (f.size > 10485760) { me.reset(); say(T.e_peso); return; }
+      me.busy = true; lab.textContent = T.logo_up; say('');
+      var fd = new FormData(); fd.append('t', T.tok); fd.append('logo', f);
+      fetch('/api/logo.php', { method: 'POST', body: fd })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (!j || !j.key) throw j;
+          $('b', ok).textContent = f.name; pick.hidden = true; ok.hidden = false;
+          if (/^image\//.test(f.type)) { var rd = new FileReader(); rd.onload = function () { img.src = rd.result; img.hidden = false; }; rd.readAsDataURL(f); }
+          changed({ key: j.key, name: f.name.slice(0, 60) });
+        })
+        .catch(function (j) { me.reset(); say(errText(j)); })
+        .then(function () { me.busy = false; });
+    });
+    return me;
+  }
+  var cform = $('#cform'), refBox = $('#ref-drop');
+  if (cform && refBox) {
+    var refErr = $('#ref-err'), ref = uploader(refBox, function (m) { refErr.textContent = m; refErr.hidden = !m; }, function (l) { cform.elements.ref.value = l.key; });
+    cform.addEventListener('reset', function () { ref.reset(); });
+    // Con el archivo a medio subir, el mensaje saldría sin él
+    cform.addEventListener('submit', function (e) { if (ref.busy) { e.preventDefault(); e.stopImmediatePropagation(); refErr.textContent = T.logo_up; refErr.hidden = false; } }, true);
+    var day = new Date(); day.setMinutes(day.getMinutes() - day.getTimezoneOffset());
+    cform.elements.date.min = day.toISOString().slice(0, 10);
+  }
+
   /* ---------- Ficha ---------- */
   var gal = $('#gal'), thumbs = $('#thumbs');
   var currentThumbs = function () { return $$('[data-foto]', thumbs); };
@@ -334,7 +368,7 @@
   }
   var buy = $('#buy');
   if (buy) {
-    var id = +buy.getAttribute('data-id'), p = P[id], qin = $('#qty'), berr2 = $('#buy-err'), logo = { key: '', name: '' }, busy = false;
+    var id = +buy.getAttribute('data-id'), p = P[id], qin = $('#qty'), berr2 = $('#buy-err'), logo = { key: '', name: '' };
     var val = function (n) { var r = $('input[name=' + n + ']:checked', buy); return r ? +r.value : 0; };
     var item = function () { return { p: id, c: val('c'), s: val('s'), q: Math.max(1, parseInt(qin ? qin.value : 1, 10) || 1), g: $$('[data-group] :checked', buy).map(function (r) { return r.value; }), logo: logo.key, logoName: logo.name, text: buy.elements.text ? buy.elements.text.value.trim().replace(/\s+/g, ' ') : '' }; };
 
@@ -384,7 +418,8 @@
         else if (old || !chip.firstChild) { chip.textContent = ''; chip.appendChild(swatch($('.nom', box).getAttribute('data-hex'))); }
       });
       $$('input[name=s]', buy).forEach(function (r) {
-        $('[data-size-price]', r.parentNode).textContent = money(p.p + (c && p.c[c] ? p.c[c].x : 0) + p.s[r.value].x);
+        var sp = $('[data-size-price]', r.parentNode);
+        if (sp) sp.textContent = money(p.p + (c && p.c[c] ? p.c[c].x : 0) + p.s[r.value].x);
       });
     };
     var sync = function () {
@@ -425,36 +460,14 @@
     }); });
     if (qin) qin.addEventListener('blur', function () { qin.value = Math.min(p.max, Math.max(p.min, parseInt(qin.value, 10) || p.min)); sync(); });
 
-    var file = $('#logo');
-    if (file) {
-      var drop = $('#drop'), pick = $('label', drop), ok = $('.drop-ok', drop), img = $('.prev img', drop), lab = $('span', pick), base = lab.textContent;
-      var reset = function () { logo = { key: '', name: '' }; file.value = ''; ok.hidden = true; pick.hidden = false; lab.textContent = base; img.hidden = true; sync(); };
-      $('.lnk', drop).addEventListener('click', function () { reset(); file.focus(); });
-      file.addEventListener('change', function () {
-        var f = file.files[0]; if (!f || busy) return;
-        if (f.size > 10485760) { reset(); fail(T.e_peso); return; }
-        busy = true; lab.textContent = T.logo_up; fail('');
-        var fd = new FormData(); fd.append('t', T.tok); fd.append('logo', f);
-        fetch('/api/logo.php', { method: 'POST', body: fd })
-          .then(function (r) { return r.json(); })
-          .then(function (j) {
-            if (!j || !j.key) throw j;
-            logo = { key: j.key, name: f.name.slice(0, 60) };
-            $('b', ok).textContent = f.name; pick.hidden = true; ok.hidden = false;
-            if (/^image\//.test(f.type)) { var rd = new FileReader(); rd.onload = function () { img.src = rd.result; img.hidden = false; }; rd.readAsDataURL(f); }
-            sync();
-          })
-          .catch(function (j) { reset(); fail(errText(j)); })
-          .then(function () { busy = false; });
-      });
-    }
+    var file = $('#logo'), up = file && uploader($('#drop'), function (m) { fail(m); }, function (l) { logo = l; sync(); });
     buy.addEventListener('submit', function (e) {
       e.preventDefault();
       var go = $('button[type=submit]', buy);
-      if (busy || go.classList.contains('done')) return;
+      if ((up && up.busy) || go.classList.contains('done')) return;
       var it = item();
       if (Object.keys(p.c).length && !it.c) return fail(fill(T.e_opcion, { name: T.color }), $('input[name=c]', buy));
-      if (Object.keys(p.s).length && !it.s) return fail(fill(T.e_opcion, { name: T.size }), $('input[name=s]', buy));
+      if (Object.keys(p.s).length && !it.s) return fail(fill(T.e_opcion, { name: p.sn || T.size }), $('input[name=s]', buy));
       for (var k = 0; k < groups.length; k++) {
         if ($$(':checked', groups[k]).length !== p.g[k].q) return fail(fill(T.e_elige, { n: p.g[k].q, name: p.g[k].n }), $('input:not(:checked)', groups[k]));
       }

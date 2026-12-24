@@ -104,7 +104,7 @@
     });
   }
 
-  // Formulario «Hablemos»: manda los datos a /api/contacto.php (JSON) y muestra el resultado
+  // Formulario de contacto: manda los datos a /api/contacto.php (JSON) y muestra el resultado
   var cform = document.getElementById('cform');
   if (cform) {
     var fmsg = document.getElementById('fmsg');
@@ -118,7 +118,7 @@
       btn.textContent = btn.getAttribute('data-sending');
       fmsg.hidden = true;
       var f = cform.elements, body = {};
-      ['t', 'web', 'name', 'email', 'phone', 'interest', 'message'].forEach(function (k) { body[k] = f[k] ? f[k].value : ''; });
+      ['t', 'web', 'name', 'email', 'phone', 'interest', 'message', 'qty', 'date', 'ref'].forEach(function (k) { body[k] = f[k] ? f[k].value : ''; });
       fetch('/api/contacto.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
         .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
         .then(function (x) {
