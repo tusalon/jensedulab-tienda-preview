@@ -582,7 +582,7 @@ section.flow h2::after{width:44px;margin-top:12px}
 
 /* ---------- Ajustes de ritmo ---------- */
 .buy .desc+form>.small:first-child{margin-top:14px}
-@media(min-width:880px){.models{grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}}
+@media(min-width:880px){.models{grid-template-columns:repeat(3,minmax(0,116px))}}
 @media(min-width:900px){
   /* Los tres pasos, en tres columnas: se leen de un vistazo */
   .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(32px,4vw,56px)}
